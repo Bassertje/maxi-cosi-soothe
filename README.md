@@ -65,6 +65,7 @@ Prefer not to log in? Choose **Enter the details yourself** and fill in the devi
 Good to know:
 
 - The login copies how the app logs in. This is not an official interface, and Maxi-Cosi or Tuya may not allow it.
+- The Maxi-Cosi app then warns that a "WayDroid x86_64 Device" logged in. That is this login. If you see the warning when you did not log in through Home Assistant, change your password.
 - The local key is stored in the Home Assistant configuration, as with other integrations. Keep your backups private and never post the key in an issue.
 - The lamp itself keeps its own connection to the Maxi-Cosi cloud, so that the app keeps working.
 
