@@ -10,7 +10,7 @@
 >
 > - **Use it at your own risk.** There is no warranty and no promise of support.
 > - It is **unofficial** and has no connection with Maxi-Cosi, Dorel or Tuya. They can change something at any time that breaks it.
-> - So far it is tested with a **simulated** lamp and a simulated account. Reading a real lamp works; controlling one is not confirmed yet.
+> - It is tested on **one** real lamp and with automated tests. Your lamp may behave differently.
 > - **Never rely on it for the safety of a child.** It is a night light and a music player, not a baby monitor.
 
 ## What you get
