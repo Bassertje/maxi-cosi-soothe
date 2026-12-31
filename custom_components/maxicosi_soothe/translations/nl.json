@@ -3,7 +3,44 @@
     "step": {
       "user": {
         "title": "Lamp toevoegen",
-        "description": "Neem de gegevens over uit het script op je computer. Er wordt alleen lokaal verbinding gemaakt.",
+        "description": "Hoe wil je de lamp toevoegen?",
+        "menu_options": {
+          "login": "Inloggen met je Maxi-Cosi-account (makkelijkst)",
+          "manual": "Gegevens zelf invullen"
+        }
+      },
+      "login": {
+        "title": "Inloggen bij Maxi-Cosi",
+        "description": "Gebruik het account van de Maxi-Cosi-app. Dit is een onofficiële manier van inloggen. Je wachtwoord wordt niet bewaard. Na het inloggen zoekt Home Assistant de lamp op je netwerk; dat kan een halve minuut duren.",
+        "data": {
+          "email": "E-mailadres",
+          "password": "Wachtwoord",
+          "country_code": "Landcode (Nederland 31, België 32)"
+        }
+      },
+      "code": {
+        "title": "Code uit je e-mail",
+        "description": "Maxi-Cosi heeft je een code gemaild.",
+        "data": {
+          "code": "Code"
+        }
+      },
+      "device": {
+        "title": "Kies je lamp",
+        "data": {
+          "device": "Lamp"
+        }
+      },
+      "address": {
+        "title": "Lamp niet gevonden",
+        "description": "Inloggen is gelukt, maar de lamp is niet gevonden op je netwerk. Zoek het IP-adres op in je router.",
+        "data": {
+          "host": "IP-adres"
+        }
+      },
+      "manual": {
+        "title": "Gegevens invullen",
+        "description": "Vul de gegevens van de lamp in. Er wordt alleen lokaal verbinding gemaakt.",
         "data": {
           "device_id": "Apparaat-ID",
           "host": "IP-adres",
@@ -13,14 +50,21 @@
       "reconfigure": {
         "title": "IP-adres wijzigen",
         "data": {
-          "host": "IP-adres"
+          "host": "Nieuw IP-adres"
         }
       },
       "reauth_confirm": {
         "title": "Nieuwe sleutel nodig",
-        "description": "De lamp is waarschijnlijk opnieuw gekoppeld in de app. Haal de nieuwe sleutel op met het script.",
+        "description": "De lamp is waarschijnlijk opnieuw gekoppeld in de app en heeft een nieuwe sleutel.",
+        "menu_options": {
+          "login": "Inloggen met je Maxi-Cosi-account",
+          "new_key": "Sleutel zelf invullen"
+        }
+      },
+      "new_key": {
+        "title": "Nieuwe sleutel",
         "data": {
-          "local_key": "Lokale sleutel"
+          "local_key": "Nieuwe lokale sleutel"
         }
       }
     },
@@ -28,12 +72,16 @@
       "not_local": "Dit is geen lokaal IP-adres.",
       "invalid_key": "De sleutel klopt niet.",
       "cannot_connect": "De lamp antwoordt niet. Controleer het IP-adres.",
-      "not_soothe": "Dit apparaat lijkt geen Maxi-Cosi Soothe."
+      "not_soothe": "Dit apparaat lijkt geen Maxi-Cosi Soothe.",
+      "invalid_auth": "Inloggen geweigerd. Controleer je gegevens en probeer het niet te vaak achter elkaar.",
+      "no_cloud": "Geen verbinding met Maxi-Cosi. Probeer het later opnieuw."
     },
     "abort": {
       "already_configured": "Deze lamp is al toegevoegd.",
       "reauth_successful": "De sleutel is vernieuwd.",
-      "reconfigure_successful": "Het IP-adres is gewijzigd."
+      "reconfigure_successful": "Het IP-adres is gewijzigd.",
+      "no_devices": "Er staat geen geschikte lamp in dit account.",
+      "no_cloud": "Geen verbinding met Maxi-Cosi. Probeer het later opnieuw."
     }
   },
   "entity": {

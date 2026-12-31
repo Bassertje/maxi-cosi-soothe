@@ -3,7 +3,44 @@
     "step": {
       "user": {
         "title": "Add lamp",
-        "description": "Copy the details from the script on your computer. Only a local connection is made.",
+        "description": "How do you want to add the lamp?",
+        "menu_options": {
+          "login": "Log in with your Maxi-Cosi account (easiest)",
+          "manual": "Enter the details yourself"
+        }
+      },
+      "login": {
+        "title": "Log in to Maxi-Cosi",
+        "description": "Use the account of the Maxi-Cosi app. This is an unofficial way to log in. Your password is not stored. After the login, Home Assistant looks for the lamp on your network; this can take half a minute.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "country_code": "Country calling code (such as 31 or 44)"
+        }
+      },
+      "code": {
+        "title": "Code from your email",
+        "description": "Maxi-Cosi sent you a code by email.",
+        "data": {
+          "code": "Code"
+        }
+      },
+      "device": {
+        "title": "Choose your lamp",
+        "data": {
+          "device": "Lamp"
+        }
+      },
+      "address": {
+        "title": "Lamp not found",
+        "description": "The login worked, but the lamp was not found on your network. Look up its IP address in your router.",
+        "data": {
+          "host": "IP address"
+        }
+      },
+      "manual": {
+        "title": "Enter the details",
+        "description": "Enter the details of the lamp. Only a local connection is made.",
         "data": {
           "device_id": "Device ID",
           "host": "IP address",
@@ -13,14 +50,21 @@
       "reconfigure": {
         "title": "Change IP address",
         "data": {
-          "host": "IP address"
+          "host": "New IP address"
         }
       },
       "reauth_confirm": {
         "title": "New key needed",
-        "description": "The lamp was probably paired again in the app. Get the new key with the script.",
+        "description": "The lamp was probably paired again in the app and has a new key.",
+        "menu_options": {
+          "login": "Log in with your Maxi-Cosi account",
+          "new_key": "Enter the key yourself"
+        }
+      },
+      "new_key": {
+        "title": "New key",
         "data": {
-          "local_key": "Local key"
+          "local_key": "New local key"
         }
       }
     },
@@ -28,12 +72,16 @@
       "not_local": "This is not a local IP address.",
       "invalid_key": "The key is not correct.",
       "cannot_connect": "The lamp does not answer. Check the IP address.",
-      "not_soothe": "This device does not look like a Maxi-Cosi Soothe."
+      "not_soothe": "This device does not look like a Maxi-Cosi Soothe.",
+      "invalid_auth": "Login refused. Check your details and do not retry too often.",
+      "no_cloud": "No connection to Maxi-Cosi. Try again later."
     },
     "abort": {
       "already_configured": "This lamp was already added.",
       "reauth_successful": "The key was renewed.",
-      "reconfigure_successful": "The IP address was changed."
+      "reconfigure_successful": "The IP address was changed.",
+      "no_devices": "There is no suitable lamp in this account.",
+      "no_cloud": "No connection to Maxi-Cosi. Try again later."
     }
   },
   "entity": {

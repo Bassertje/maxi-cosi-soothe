@@ -1,11 +1,15 @@
 """Fake lamp speaks via tinytuya's own framing, so both sides are independent."""
 
 import asyncio
+import base64
+import hashlib
 import json
 import time
 from unittest.mock import patch
 
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -13,7 +17,8 @@ from pytest_homeassistant_custom_component.common import (
 from tinytuya.core import message_helper as mh
 from tinytuya.core.crypto_helper import AESCipher
 
-from custom_components.maxicosi_soothe import api
+from custom_components.maxicosi_soothe import api, cloud, config_flow, finder
+from custom_components.maxicosi_soothe.const import PRODUCT_ID
 
 KEY = "0123456789abcde'"
 ID = "bf00000000000000000abc"
@@ -142,7 +147,9 @@ async def lamp():
     f.up = True
 
     async def oc(h, p):
-        assert (h, p) == ("192.168.1.50", 6668)
+        assert p == 6668 and h.startswith("192.168.1.")
+        if h != "192.168.1.50":
+            raise OSError
         if not f.up:
             raise OSError
         return await real("127.0.0.1", port)
@@ -270,50 +277,197 @@ async def test_new_key(hass, lamp):
     e = await setup(hass)
     lamp.key = "fedcba9876543210"
     await poll(hass, e, 4)
-    fl = hass.config_entries.flow.async_progress()
-    assert len(fl) == 1 and fl[0]["step_id"] == "reauth_confirm"
-    r = await hass.config_entries.flow.async_configure(
-        fl[0]["flow_id"], {"local_key": "x" * 16}
-    )
+    flows = hass.config_entries.flow.async_progress()
+    assert len(flows) == 1 and flows[0]["step_id"] == "reauth_confirm"
+    step = hass.config_entries.flow.async_configure
+    flow = flows[0]["flow_id"]
+    await step(flow, {"next_step_id": "new_key"})
+    r = await step(flow, {"local_key": "x" * 16})
     assert r["errors"] == {"base": "invalid_key"}
-    r = await hass.config_entries.flow.async_configure(
-        fl[0]["flow_id"], {"local_key": lamp.key}
-    )
+    r = await step(flow, {"local_key": lamp.key})
     assert r["reason"] == "reauth_successful"
     await hass.async_block_till_done()
     assert hass.states.get(L).state == "off"
 
 
-async def test_flow(hass, lamp):
-    async def go(**k):
-        r = await hass.config_entries.flow.async_init(
-            D, context={"source": SOURCE_USER}
-        )
-        return await hass.config_entries.flow.async_configure(
-            r["flow_id"],
-            {"device_id": ID, "host": "192.168.1.50", "local_key": KEY, **k},
-        )
+async def test_manual_flow(hass, lamp):
+    flow = hass.config_entries.flow
 
-    for h in ("8.8.8.8", "example.com", "127.0.0.1", "169.254.169.254"):
-        assert (await go(host=h))["errors"] == {"base": "not_local"}
-    assert (await go(local_key="kort"))["errors"] == {"base": "invalid_key"}
+    async def go(**k):
+        r = await flow.async_init(D, context={"source": SOURCE_USER})
+        await flow.async_configure(r["flow_id"], {"next_step_id": "manual"})
+        data = {"device_id": ID, "host": "192.168.1.50", "local_key": KEY, **k}
+        return await flow.async_configure(r["flow_id"], data)
+
+    for host in ("8.8.8.8", "example.com", "127.0.0.1", "169.254.169.254"):
+        assert (await go(host=host))["errors"] == {"base": "not_local"}
+    assert (await go(local_key="short"))["errors"] == {"base": "invalid_key"}
     assert (await go(local_key="x" * 16))["errors"] == {"base": "invalid_key"}
     lamp.up = False
     assert (await go())["errors"] == {"base": "cannot_connect"}
     lamp.up = True
-    r = await go()
-    assert r["type"] == "create_entry"
+    assert (await go())["type"] == "create_entry"
     await hass.async_block_till_done()
     assert (await go())["reason"] == "already_configured"
     e = hass.config_entries.async_entries(D)[0]
-    r = await hass.config_entries.flow.async_init(
+    r = await flow.async_init(
         D, context={"source": "reconfigure", "entry_id": e.entry_id}
     )
-    r = await hass.config_entries.flow.async_configure(
-        r["flow_id"], {"host": "192.168.1.50"}
-    )
+    r = await flow.async_configure(r["flow_id"], {"host": "192.168.1.50"})
     assert r["reason"] == "reconfigure_successful"
     await hass.async_block_till_done()
+
+
+class FakeCloud:
+    """Answers like the app server, with real encryption and signatures."""
+
+    def __init__(self):
+        self.private = rsa.generate_private_key(65537, 2048)
+        self.mfa = self.down = False
+        self.key = KEY
+        self.product = PRODUCT_ID
+        self.calls = []
+
+    def post(self, url, data, headers, timeout):
+        assert url == cloud.API_HOST and url.startswith("https://")
+        if self.down:
+            raise OSError
+        params = dict(data)
+        sign = params.pop("sign")
+        assert cloud._sign(params) == sign
+        self.calls.append(params["a"])
+        ecode = "EC" if params["sid"] else None
+        rid = params["requestId"]
+        body = {}
+        if "postData" in params:
+            body = json.loads(cloud._decrypt_result(rid, ecode, params["postData"]))
+        result = self.answer(params["a"], body)
+        inner = {"success": True, "result": result}
+        if isinstance(result, Exception):
+            inner = {"success": False, "errorCode": str(result)}
+        text = cloud._encrypt_post(rid, ecode, json.dumps(inner))
+
+        class Response:
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *_):
+                pass
+
+            async def json(self, content_type=None):
+                return {"success": True, "result": text}
+
+        return Response()
+
+    def answer(self, action, body):
+        if action.endswith("token.get"):
+            public = self.private.public_key().public_bytes(
+                serialization.Encoding.DER,
+                serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+            return {"pbKey": base64.b64encode(public).decode(), "token": "t"}
+        if action.endswith("password.login"):
+            sent = self.private.decrypt(
+                bytes.fromhex(body["passwd"]), padding.PKCS1v15()
+            )
+            if sent.decode() != hashlib.md5(b"good password").hexdigest():
+                return Exception("USER_PASSWD_WRONG")
+            if self.mfa and json.loads(body["options"])["mfaCode"] != "123":
+                return Exception("USER_NEED_MFA")
+            return {"sid": "S", "ecode": "EC"}
+        if action.endswith("mfa.code.get"):
+            return True
+        if action == "m.life.home.space.list":
+            return [{"gid": 1}]
+        if action == "tuya.m.my.group.device.list":
+            camera = {"devId": "cam", "name": "Camera", "localKey": "y" * 16}
+            soothe = {"devId": ID, "localKey": self.key, "productId": self.product}
+            return [camera, soothe]
+        return []
+
+
+@pytest.fixture
+def account():
+    fake = FakeCloud()
+
+    def adapter(address, prefix, enabled=True):
+        ipv4 = [{"address": address, "network_prefix": prefix}]
+        return {"enabled": enabled, "ipv4": ipv4}
+
+    adapters = [
+        adapter("192.168.1.10", 24),
+        adapter("8.8.4.4", 24),
+        adapter("10.0.0.1", 8, enabled=False),
+    ]
+    with (
+        patch.object(config_flow, "async_get_clientsession", return_value=fake),
+        patch.object(finder.network, "async_get_adapters", return_value=adapters),
+    ):
+        yield fake
+
+
+async def login(hass, password="good password"):
+    flow = hass.config_entries.flow
+    r = await flow.async_init(D, context={"source": SOURCE_USER})
+    assert r["type"] == "menu"
+    await flow.async_configure(r["flow_id"], {"next_step_id": "login"})
+    data = {"email": "me@example.com", "password": password, "country_code": "+31"}
+    return await flow.async_configure(r["flow_id"], data)
+
+
+async def test_login(hass, lamp, account, caplog):
+    r = await login(hass, "wrong password")
+    assert r["errors"] == {"base": "invalid_auth"}
+    account.down = True
+    assert (await login(hass))["errors"] == {"base": "no_cloud"}
+    account.down = False
+    r = await login(hass)
+    assert r["type"] == "create_entry"
+    # Exactly this is stored: no email, no password, no session.
+    assert r["data"] == {"device_id": ID, "host": "192.168.1.50", "local_key": KEY}
+    await hass.async_block_till_done()
+    assert hass.states.get(L).state == "off"
+    before = len(account.calls)
+    await poll(hass, hass.config_entries.async_entries(D)[0], 3)
+    await call(hass, "light", "turn_on", entity_id=L)
+    assert len(account.calls) == before  # nothing goes to the cloud afterwards
+    for secret in ("good password", "wrong password", "me@example.com", KEY):
+        assert secret not in caplog.text
+    assert (await login(hass))["reason"] == "already_configured"
+
+
+async def test_login_with_code_choice_and_address(hass, lamp, account):
+    account.mfa = True
+    account.product = "another"
+    lamp.up = False
+    step = hass.config_entries.flow.async_configure
+    r = await login(hass)
+    assert r["step_id"] == "code"
+    r = await step(r["flow_id"], {"code": "999"})
+    assert r["errors"] == {"base": "invalid_auth"}
+    r = await step(r["flow_id"], {"code": "123"})
+    assert r["step_id"] == "device"
+    r = await step(r["flow_id"], {"device": ID})
+    assert r["step_id"] == "address"
+    lamp.up = True
+    r = await step(r["flow_id"], {"host": "192.168.1.50"})
+    assert r["type"] == "create_entry"
+    await hass.async_block_till_done()
+
+
+async def test_login_again_for_new_key(hass, lamp, account):
+    e = await setup(hass)
+    lamp.key = account.key = "fedcba9876543210"
+    await poll(hass, e, 4)
+    flow = hass.config_entries.flow.async_progress()[0]["flow_id"]
+    step = hass.config_entries.flow.async_configure
+    await step(flow, {"next_step_id": "login"})
+    data = {"email": "a@b.c", "password": "good password", "country_code": "31"}
+    r = await step(flow, data)
+    assert r["reason"] == "reauth_successful"
+    await hass.async_block_till_done()
+    assert e.data["local_key"] == lamp.key
+    assert hass.states.get(L).state == "off"
 
 
 @pytest.mark.parametrize(

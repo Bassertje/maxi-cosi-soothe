@@ -4,6 +4,8 @@ from datetime import timedelta
 
 DOMAIN = "maxicosi_soothe"
 
+PRODUCT_ID = "nvrlqcnovj6pxw67"
+
 CONF_LOCAL_KEY = "local_key"
 
 SCAN_INTERVAL = timedelta(seconds=15)
