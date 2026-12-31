@@ -165,7 +165,7 @@ class TuyaCloud:
             "lang": "en_US",
             "os": "Android",
             "osSystem": "13",
-            "platform": "WayDroid x86_64 Device",
+            "platform": "Home Assistant",
             "requestId": rid,
             "sdkVersion": "6.9.5",
             "sid": self.sid,
