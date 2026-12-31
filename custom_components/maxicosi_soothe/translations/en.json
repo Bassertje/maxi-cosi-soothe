@@ -1,0 +1,104 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add lamp",
+        "description": "Copy the details from the script on your computer. Only a local connection is made.",
+        "data": {
+          "device_id": "Device ID",
+          "host": "IP address",
+          "local_key": "Local key"
+        }
+      },
+      "reconfigure": {
+        "title": "Change IP address",
+        "data": {
+          "host": "IP address"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New key needed",
+        "description": "The lamp was probably paired again in the app. Get the new key with the script.",
+        "data": {
+          "local_key": "Local key"
+        }
+      }
+    },
+    "error": {
+      "not_local": "This is not a local IP address.",
+      "invalid_key": "The key is not correct.",
+      "cannot_connect": "The lamp does not answer. Check the IP address.",
+      "not_soothe": "This device does not look like a Maxi-Cosi Soothe."
+    },
+    "abort": {
+      "already_configured": "This lamp was already added.",
+      "reauth_successful": "The key was renewed.",
+      "reconfigure_successful": "The IP address was changed."
+    }
+  },
+  "entity": {
+    "media_player": {
+      "sound": {
+        "name": "Sound",
+        "state_attributes": {
+          "sound_mode": {
+            "state": {
+              "lullabies": "Lullabies",
+              "soothing": "Soothing sounds"
+            }
+          },
+          "source": {
+            "state": {
+              "1": "Sound 1",
+              "2": "Sound 2",
+              "3": "Sound 3",
+              "4": "Sound 4",
+              "5": "Sound 5",
+              "6": "Sound 6",
+              "7": "Sound 7",
+              "8": "Sound 8",
+              "9": "Sound 9",
+              "10": "Sound 10",
+              "11": "Sound 11",
+              "12": "Sound 12",
+              "13": "Sound 13",
+              "14": "Sound 14",
+              "15": "Sound 15",
+              "16": "Sound 16",
+              "17": "Sound 17",
+              "18": "Sound 18",
+              "19": "Sound 19",
+              "20": "Sound 20"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "child_lock": {
+        "name": "Child lock"
+      }
+    },
+    "select": {
+      "scene": {
+        "name": "Scene",
+        "state": {
+          "none": "None",
+          "scene_1": "Scene 1",
+          "scene_2": "Scene 2",
+          "scene_3": "Scene 3",
+          "scene_4": "Scene 4",
+          "scene_5": "Scene 5",
+          "scene_6": "Scene 6",
+          "scene_7": "Scene 7",
+          "scene_8": "Scene 8"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_answer": {
+      "message": "The Maxi-Cosi Soothe does not respond."
+    }
+  }
+}

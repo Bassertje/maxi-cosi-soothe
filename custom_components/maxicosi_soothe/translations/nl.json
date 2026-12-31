@@ -1,0 +1,104 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lamp toevoegen",
+        "description": "Neem de gegevens over uit het script op je computer. Er wordt alleen lokaal verbinding gemaakt.",
+        "data": {
+          "device_id": "Apparaat-ID",
+          "host": "IP-adres",
+          "local_key": "Lokale sleutel"
+        }
+      },
+      "reconfigure": {
+        "title": "IP-adres wijzigen",
+        "data": {
+          "host": "IP-adres"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nieuwe sleutel nodig",
+        "description": "De lamp is waarschijnlijk opnieuw gekoppeld in de app. Haal de nieuwe sleutel op met het script.",
+        "data": {
+          "local_key": "Lokale sleutel"
+        }
+      }
+    },
+    "error": {
+      "not_local": "Dit is geen lokaal IP-adres.",
+      "invalid_key": "De sleutel klopt niet.",
+      "cannot_connect": "De lamp antwoordt niet. Controleer het IP-adres.",
+      "not_soothe": "Dit apparaat lijkt geen Maxi-Cosi Soothe."
+    },
+    "abort": {
+      "already_configured": "Deze lamp is al toegevoegd.",
+      "reauth_successful": "De sleutel is vernieuwd.",
+      "reconfigure_successful": "Het IP-adres is gewijzigd."
+    }
+  },
+  "entity": {
+    "media_player": {
+      "sound": {
+        "name": "Geluid",
+        "state_attributes": {
+          "sound_mode": {
+            "state": {
+              "lullabies": "Slaapliedjes",
+              "soothing": "Rustgevende geluiden"
+            }
+          },
+          "source": {
+            "state": {
+              "1": "Geluid 1",
+              "2": "Geluid 2",
+              "3": "Geluid 3",
+              "4": "Geluid 4",
+              "5": "Geluid 5",
+              "6": "Geluid 6",
+              "7": "Geluid 7",
+              "8": "Geluid 8",
+              "9": "Geluid 9",
+              "10": "Geluid 10",
+              "11": "Geluid 11",
+              "12": "Geluid 12",
+              "13": "Geluid 13",
+              "14": "Geluid 14",
+              "15": "Geluid 15",
+              "16": "Geluid 16",
+              "17": "Geluid 17",
+              "18": "Geluid 18",
+              "19": "Geluid 19",
+              "20": "Geluid 20"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "child_lock": {
+        "name": "Kinderslot"
+      }
+    },
+    "select": {
+      "scene": {
+        "name": "Scène",
+        "state": {
+          "none": "Geen",
+          "scene_1": "Scène 1",
+          "scene_2": "Scène 2",
+          "scene_3": "Scène 3",
+          "scene_4": "Scène 4",
+          "scene_5": "Scène 5",
+          "scene_6": "Scène 6",
+          "scene_7": "Scène 7",
+          "scene_8": "Scène 8"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_answer": {
+      "message": "De Maxi-Cosi Soothe reageert niet."
+    }
+  }
+}
