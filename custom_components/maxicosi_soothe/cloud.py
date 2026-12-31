@@ -276,8 +276,11 @@ class TuyaCloud:
                     devs = await self._call(action, "1.0", extra={"gid": gid})
                 except TuyaCloudError:
                     continue
-                for dev in devs or []:
-                    dev_id = dev.get("devId") or dev.get("deviceId")
-                    if dev_id:
-                        seen.setdefault(dev_id, dev)
+                # The second list can be a dict without devices, so check the type.
+                for dev in devs if isinstance(devs, list) else []:
+                    if not isinstance(dev, dict):
+                        continue
+                    if dev_id := dev.get("devId") or dev.get("deviceId"):
+                        known = seen.setdefault(dev_id, {})
+                        known.update({k: v for k, v in dev.items() if v})
         return list(seen.values())

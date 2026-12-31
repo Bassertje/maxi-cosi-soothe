@@ -383,7 +383,8 @@ class FakeCloud:
             camera = {"devId": "cam", "name": "Camera", "localKey": "y" * 16}
             soothe = {"devId": ID, "localKey": self.key, "productId": self.product}
             return [camera, soothe]
-        return []
+        # A real account answers with a dict here, not with a list.
+        return {"deviceRelation": [], "other": "x"}
 
 
 @pytest.fixture
